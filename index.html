@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>港澳近现代史闯关</title>
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .game-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+            min-height: 500px;
+        }
+        /* 年份区域 */
+        .year-area {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        /* 事件区域 */
+        .event-area {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .area-title {
+            text-align: center;
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        /* 年份卡片样式 */
+        .year-item {
+            background-color: #e8f4f8;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border-left: 4px solid #2980b9;
+            min-height: 40px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .year-item:hover {
+            background-color: #d1e7f1;
+        }
+        .year-item.selected {
+            background-color: #b4d5e5;
+            transform: scale(1.02);
+        }
+        .year-item .year-label {
+            font-weight: bold;
+            color: #2980b9;
+        }
+        .year-item .drop-zone {
+            margin-top: 5px;
+            min-height: 30px;
+        }
+        /* 事件卡片样式 */
+        .event-item {
+            background-color: #f0f7fa;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #3498db;
+            user-select: none;
+        }
+        .event-item:hover {
+            background-color: #d5e8f3;
+            transform: translateX(5px);
+        }
+        .event-item.selected {
+            background-color: #b4d5e5;
+            border-left-color: #1a5e86;
+        }
+        .event-item.placed {
+            display: none;
+        }
+        .event-item.error {
+            color: #e74c3c;
+            border-left-color: #e74c3c;
+            animation: shake 0.5s;
+        }
+        /* 正确提示 */
+        #correctTip {
+            text-align: center;
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 20px;
+            display: none;
+            padding: 15px;
+            background-color: #eafaf1;
+            border-radius: 8px;
+        }
+        .individual-correct {
+            color: #27ae60;
+            border-left-color: #27ae60;
+        }
+        /* 操作按钮 */
+        .btn-group {
+            text-align: center;
+            margin-top: 20px;
+        }
+        #checkBtn {
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #checkBtn:hover {
+            background-color: #219653;
+        }
+        #resetBtn {
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-left: 15px;
+        }
+        #resetBtn:hover {
+            background-color: #c0392b;
+        }
+        /* 已放置事件样式 */
+        .placed-event {
+            background-color: #e6f7e9;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-size: 0.9em;
+            cursor: pointer;
+        }
+        .placed-event:hover {
+            background-color: #d5ead5;
+            text-decoration: underline;
+        }
+        /* 抖动动画 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        /* 选择提示 */
+        #selectionHint {
+            text-align: center;
+            color: #7f8c8d;
+            margin: 10px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>港澳近现代史闯关</h1>
+    <div id="selectionHint">请先点击一个历史事件，然后点击对应的年份进行匹配</div>
+    <div class="game-container">
+        <!-- 左侧年份区域 -->
+        <div class="year-area">
+            <h2 class="area-title">年份</h2>
+            <div id="yearList">
+                <!-- 年份将通过JS动态生成 -->
+            </div>
+        </div>
+        
+        <!-- 右侧事件区域 -->
+        <div class="event-area">
+            <h2 class="area-title">历史事件</h2>
+            <div id="eventList">
+                <!-- 事件将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 正确提示 -->
+    <div id="correctTip">闯关成功！</div>
+
+    <!-- 操作按钮 -->
+    <div class="btn-group">
+        <button id="checkBtn">检查答案</button>
+        <button id="resetBtn">重新开始</button>
+    </div>
+
+    <script>
+        // 1. 定义历史事件（包含id、内容、正确年份）
+        const events = [
+            { id: 1, content: "葡萄牙攫取澳门居住权", year: 1553 },
+            { id: 2, content: "中英《南京条约》签订，割香港岛给英国", year: 1842 },
+            { id: 3, content: "洪仁玕抵达天京，结合自己在香港4年的见闻写成《资政新篇》", year: 1859 },
+            { id: 4, content: "中英《北京条约》签订，割九龙司地方一区给英国", year: 1860 },
+            { id: 5, content: "《中葡和好通商条约》签订，澳门成为葡萄牙殖民地", year: 1887 },
+            { id: 6, content: "孙中山毕业后，成为香港镜湖医院第一位西医", year: 1892 },
+            { id: 7, content: "兴中会成立次年，香港成立兴中会总会（此后策划了6次武装起义）", year: 1895 },
+            { id: 8, content: "《拓展香港界址专条》签订，英国租借新界", year: 1898 },
+            { id: 9, content: "香港成为抗日救亡运动的活动中心之一，澳门接受大量从内地逃难民众，成为战时特殊避难区域", year: 1931 },
+            { id: 10, content: "中英签署联合声明", year: 1984 },
+            { id: 11, content: "中葡签署联合声明", year: 1987 },
+            { id: 12, content: "香港回归祖国", year: 1997 },
+            { id: 13, content: "澳门回归祖国", year: 1999 }
+        ];
+
+        // 2. 获取DOM元素
+        const yearList = document.getElementById("yearList");
+        const eventList = document.getElementById("eventList");
+        const correctTip = document.getElementById("correctTip");
+        const checkBtn = document.getElementById("checkBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const selectionHint = document.getElementById("selectionHint");
+        
+        // 存储当前选中的事件ID
+        let selectedEventId = null;
+
+        // 3. 初始化：生成年份和事件
+        function initGame() {
+            // 重置状态和清空区域
+            selectedEventId = null;
+            yearList.innerHTML = "";
+            eventList.innerHTML = "";
+            correctTip.style.display = "none";
+            selectionHint.textContent = "请先点击一个历史事件，然后点击对应的年份进行匹配";
+            
+            // 按年份排序生成年份区域
+            const sortedYears = [...new Set(events.map(e => e.year))].sort((a, b) => a - b);
+            sortedYears.forEach(year => {
+                const yearItem = document.createElement("div");
+                yearItem.className = "year-item";
+                yearItem.dataset.year = year;
+                
+                // 年份标签
+                const yearLabel = document.createElement("div");
+                yearLabel.className = "year-label";
+                yearLabel.textContent = `${year}年`;
+                
+                // 放置区域
+                const dropZone = document.createElement("div");
+                dropZone.className = "drop-zone";
+                dropZone.dataset.year = year;
+                
+                // 绑定点击事件
+                yearItem.addEventListener("click", () => handleYearClick(year));
+                
+                yearItem.appendChild(yearLabel);
+                yearItem.appendChild(dropZone);
+                yearList.appendChild(yearItem);
+            });
+            
+            // 随机生成事件列表
+            const shuffledEvents = [...events].sort(() => Math.random() - 0.5);
+            shuffledEvents.forEach(event => {
+                createEventElement(event);
+            });
+        }
+
+        // 创建事件元素
+        function createEventElement(event) {
+            const item = document.createElement("div");
+            item.id = `event-${event.id}`;
+            item.className = "event-item";
+            item.dataset.eventId = event.id;
+            item.dataset.correctYear = event.year;
+            item.textContent = event.content;
+            
+            // 绑定点击事件
+            item.addEventListener("click", () => {
+                // 移除其他事件的选中状态
+                document.querySelectorAll(".event-item").forEach(el => {
+                    el.classList.remove("selected");
+                });
+                
+                // 设置当前事件为选中状态
+                selectedEventId = event.id;
+                item.classList.add("selected");
+                
+                // 更新提示信息
+                selectionHint.textContent = `已选择: "${event.content}"，请点击对应的年份`;
+                
+                // 移除年份的选中状态
+                document.querySelectorAll(".year-item").forEach(el => {
+                    el.classList.remove("selected");
+                });
+            });
+            
+            eventList.appendChild(item);
+            return item;
+        }
+
+        // 处理年份点击
+        function handleYearClick(year) {
+            // 只有当有选中的事件时才处理
+            if (selectedEventId !== null) {
+                // 获取选中的事件元素
+                const eventElement = document.getElementById(`event-${selectedEventId}`);
+                
+                if (eventElement && !eventElement.classList.contains("placed")) {
+                    // 找到对应的年份区域
+                    const yearItem = document.querySelector(`.year-item[data-year="${year}"]`);
+                    const dropZone = yearItem.querySelector(".drop-zone");
+                    
+                    // 清空目标年份区域已有的事件
+                    clearDropZone(dropZone);
+                    
+                    // 创建放置的事件元素
+                    const placedEvent = createPlacedEvent(selectedEventId, eventElement.textContent);
+                    dropZone.appendChild(placedEvent);
+                    
+                    // 标记事件为已放置并隐藏
+                    eventElement.classList.add("placed");
+                    eventElement.classList.remove("selected");
+                    
+                    // 重置选中状态
+                    selectedEventId = null;
+                    selectionHint.textContent = "请先点击一个历史事件，然后点击对应的年份进行匹配";
+                    
+                    // 移除年份的选中状态
+                    document.querySelectorAll(".year-item").forEach(el => {
+                        el.classList.remove("selected");
+                    });
+                }
+            } else {
+                // 如果没有选中事件，点击年份时提示
+                selectionHint.textContent = "请先点击一个历史事件，然后再点击年份";
+                
+                // 闪烁提示效果
+                yearItem.classList.add("selected");
+                setTimeout(() => {
+                    yearItem.classList.remove("selected");
+                }, 500);
+            }
+        }
+
+        // 创建已放置的事件元素
+        function createPlacedEvent(eventId, content) {
+            const placedEvent = document.createElement("div");
+            placedEvent.className = "placed-event";
+            placedEvent.textContent = content;
+            placedEvent.dataset.eventId = eventId;
+            
+            // 点击已放置的事件可以将其移回
+            placedEvent.addEventListener("click", () => {
+                const eventElement = document.getElementById(`event-${eventId}`);
+                if (eventElement) {
+                    // 恢复事件显示
+                    eventElement.classList.remove("placed", "error", "individual-correct");
+                    
+                    // 清空放置区
+                    placedEvent.parentNode.innerHTML = "";
+                }
+            });
+            
+            return placedEvent;
+        }
+
+        // 清空放置区
+        function clearDropZone(dropZone) {
+            const placedEvent = dropZone.querySelector(".placed-event");
+            if (placedEvent) {
+                const eventId = parseInt(placedEvent.dataset.eventId);
+                // 恢复原事件元素显示
+                const eventElement = document.getElementById(`event-${eventId}`);
+                if (eventElement) {
+                    eventElement.classList.remove("placed", "error", "individual-correct");
+                }
+                // 清空放置区
+                dropZone.innerHTML = "";
+            }
+        }
+
+        // 检查匹配是否正确
+        function checkMatching() {
+            correctTip.style.display = "none";
+            let allCorrect = true;
+            const incorrectEvents = [];
+            
+            // 清除之前的错误和正确标记
+            document.querySelectorAll(".event-item, .placed-event").forEach(el => {
+                el.classList.remove("error", "individual-correct");
+            });
+            
+            // 检查每个年份区域的事件是否正确
+            document.querySelectorAll(".drop-zone").forEach(dropZone => {
+                const year = parseInt(dropZone.dataset.year);
+                const placedEvent = dropZone.querySelector(".placed-event");
+                
+                if (placedEvent) {
+                    const eventId = parseInt(placedEvent.dataset.eventId);
+                    const eventElement = document.getElementById(`event-${eventId}`);
+                    const correctYear = events.find(e => e.id === eventId).year;
+                    
+                    // 标记错误的匹配
+                    if (year !== correctYear) {
+                        allCorrect = false;
+                        incorrectEvents.push({eventId, dropZone});
+                        
+                        // 添加错误视觉反馈
+                        placedEvent.classList.add("error");
+                        if (eventElement) eventElement.classList.add("error");
+                    } else {
+                        // 标记正确的匹配
+                        placedEvent.classList.add("individual-correct");
+                        if (eventElement) eventElement.classList.add("individual-correct");
+                    }
+                } else {
+                    // 有空缺也视为不正确
+                    allCorrect = false;
+                }
+            });
+            
+            // 检查是否有未放置的事件
+            const unplacedEvents = document.querySelectorAll(".event-item:not(.placed):not([style*='display: none'])");
+            if (unplacedEvents.length > 0) {
+                allCorrect = false;
+                // 未放置的事件不做错误标记，因为学生可能还在处理
+            }
+            
+            // 错误事件自动返回事件区域
+            setTimeout(() => {
+                incorrectEvents.forEach(({eventId, dropZone}) => {
+                    clearDropZone(dropZone);
+                });
+            }, 800); // 延迟一会儿，让学生看到错误标记
+            
+            if (allCorrect) {
+                correctTip.style.display = "block";
+            }
+        }
+
+        // 绑定按钮事件
+        checkBtn.addEventListener("click", checkMatching);
+        resetBtn.addEventListener("click", initGame);
+
+        // 页面加载时初始化游戏
+        window.addEventListener("load", initGame);
+    </script>
+</body>
+</html>
